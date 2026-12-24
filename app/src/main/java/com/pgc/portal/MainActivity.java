@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         ProgressBar loadingBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         loadingBar.setMax(100);
         loadingBar.setProgress(0);
-        loadingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(227, 61, 42)));
+        loadingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(41, 38, 111)));
         loadingBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.LTGRAY));
         splashLayout.addView(loadingBar, new LinearLayout.LayoutParams(dp(230), dp(6)));
         TextView loadingText = new TextView(this);
