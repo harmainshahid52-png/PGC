@@ -17,12 +17,12 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://harmainshahid52-png.github.io/PGC/";
     private WebView webView;
-    private ImageView splashLogo;
+    private View splashLayout;
+    private ProgressBar loadingBar;
     private boolean firstResume = true;
 
     @Override
@@ -36,37 +36,30 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        splashLogo = new ImageView(this);
+        LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setPadding(40, 40, 40, 40);
+        splash.setBackgroundColor(android.graphics.Color.WHITE);
+
+        ImageView splashLogo = new ImageView(this);
         splashLogo.setImageResource(R.drawable.pgc_logo);
         splashLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        splashLogo.setBackgroundColor(android.graphics.Color.WHITE);
-        LinearLayout splashLayout = new LinearLayout(this);
-        splashLayout.setOrientation(LinearLayout.VERTICAL);
-        splashLayout.setGravity(Gravity.CENTER);
-        splashLayout.setPadding(40, 40, 40, 40);
-        splashLayout.setBackgroundColor(android.graphics.Color.WHITE);
         LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(210), dp(210));
         logoParams.bottomMargin = dp(30);
-        splashLayout.addView(splashLogo, logoParams);
-        ProgressBar loadingBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        splash.addView(splashLogo, logoParams);
+
+        loadingBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         loadingBar.setMax(100);
         loadingBar.setProgress(0);
-        loadingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(41, 38, 111)));
-        loadingBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.LTGRAY));
-        splashLayout.addView(loadingBar, new LinearLayout.LayoutParams(dp(230), dp(6)));
-        TextView loadingText = new TextView(this);
-        loadingText.setText("Loading PGC... 0%");
-        loadingText.setTextColor(android.graphics.Color.rgb(41, 38, 111));
-        loadingText.setTextSize(14);
-        loadingText.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(-2, -2);
-        textParams.topMargin = dp(14);
-        splashLayout.addView(loadingText, textParams);
-        container.addView(splashLayout, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-        splashLogo.setTag(loadingBar);
-        loadingText.setTag(loadingBar);
-        splashLogo.setContentDescription("PGC loading screen");
-        splashLayout.setTag(loadingText);
+        loadingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.rgb(41, 38, 111)));
+        loadingBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.rgb(230, 230, 238)));
+        splash.addView(loadingBar, new LinearLayout.LayoutParams(dp(230), dp(6)));
+
+        container.addView(splash, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        splashLayout = splash;
         setContentView(container);
 
         WebSettings settings = webView.getSettings();
@@ -83,12 +76,13 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int progress) {
                 super.onProgressChanged(view, progress);
-                ProgressBar bar = (ProgressBar) splashLogo.getTag();
-                TextView label = (TextView) splashLayout.getTag();
-                if (bar != null) bar.setProgress(progress);
-                if (label != null) label.setText("Loading PGC... " + progress + "%");
+                if (loadingBar != null && splashLayout != null
+                        && splashLayout.getVisibility() == View.VISIBLE) {
+                    loadingBar.setProgress(progress);
+                }
             }
         });
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -108,14 +102,8 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (splashLayout != null) {
-                    splashLayout.setVisibility(View.GONE);
-                }
-            }
-
-            @Override
-            public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                super.onPageStarted(view, url, favicon);
+                if (loadingBar != null) loadingBar.setProgress(100);
+                if (splashLayout != null) splashLayout.setVisibility(View.GONE);
             }
         });
 
@@ -134,6 +122,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null && !firstResume) {
+            if (splashLayout != null) {
+                splashLayout.setVisibility(View.VISIBLE);
+                loadingBar.setProgress(0);
+            }
             webView.clearCache(false);
             webView.reload();
         }
@@ -142,19 +134,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        if (webView != null) {
-            webView.saveState(outState);
-        }
+        if (webView != null) webView.saveState(outState);
         super.onSaveInstanceState(outState);
     }
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
     }
 
     @Override
