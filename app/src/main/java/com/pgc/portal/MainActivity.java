@@ -36,13 +36,34 @@ public class MainActivity extends Activity {
         splashLogo = new ImageView(this);
         splashLogo.setImageResource(R.drawable.pgc_logo);
         splashLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        splashLogo.setPadding(48, 48, 48, 48);
         splashLogo.setBackgroundColor(android.graphics.Color.WHITE);
-        container.addView(splashLogo, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                Gravity.CENTER
-        ));
+        LinearLayout splashLayout = new LinearLayout(this);
+        splashLayout.setOrientation(LinearLayout.VERTICAL);
+        splashLayout.setGravity(Gravity.CENTER);
+        splashLayout.setPadding(40, 40, 40, 40);
+        splashLayout.setBackgroundColor(android.graphics.Color.WHITE);
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(210), dp(210));
+        logoParams.bottomMargin = dp(30);
+        splashLayout.addView(splashLogo, logoParams);
+        ProgressBar loadingBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        loadingBar.setMax(100);
+        loadingBar.setProgress(0);
+        loadingBar.setProgressTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(227, 61, 42)));
+        loadingBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.LTGRAY));
+        splashLayout.addView(loadingBar, new LinearLayout.LayoutParams(dp(230), dp(6)));
+        TextView loadingText = new TextView(this);
+        loadingText.setText("Loading PGC... 0%");
+        loadingText.setTextColor(android.graphics.Color.rgb(41, 38, 111));
+        loadingText.setTextSize(14);
+        loadingText.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(-2, -2);
+        textParams.topMargin = dp(14);
+        splashLayout.addView(loadingText, textParams);
+        container.addView(splashLayout, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        splashLogo.setTag(loadingBar);
+        loadingText.setTag(loadingBar);
+        splashLogo.setContentDescription("PGC loading screen");
+        splashLayout.setTag(loadingText);
         setContentView(container);
 
         WebSettings settings = webView.getSettings();
@@ -55,7 +76,16 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setSupportZoom(false);
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int progress) {
+                super.onProgressChanged(view, progress);
+                ProgressBar bar = (ProgressBar) splashLogo.getTag();
+                TextView label = (TextView) splashLayout.getTag();
+                if (bar != null) bar.setProgress(progress);
+                if (label != null) label.setText("Loading PGC... " + progress + "%");
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -75,8 +105,8 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (splashLogo != null) {
-                    splashLogo.setVisibility(View.GONE);
+                if (splashLayout != null) {
+                    splashLayout.setVisibility(View.GONE);
                 }
             }
 
@@ -91,6 +121,10 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl(HOME_URL);
         }
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     @Override
