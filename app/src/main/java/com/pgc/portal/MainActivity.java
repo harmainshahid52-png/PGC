@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -12,10 +14,12 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://harmainshahid52-png.github.io/PGC/";
     private WebView webView;
+    private ImageView splashLogo;
     private boolean firstResume = true;
 
     @Override
@@ -27,6 +31,17 @@ public class MainActivity extends Activity {
         container.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        splashLogo = new ImageView(this);
+        splashLogo.setImageResource(R.drawable.pgc_logo);
+        splashLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        splashLogo.setPadding(48, 48, 48, 48);
+        splashLogo.setBackgroundColor(android.graphics.Color.WHITE);
+        container.addView(splashLogo, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
         ));
         setContentView(container);
 
@@ -55,6 +70,14 @@ public class MainActivity extends Activity {
                     // Keep the app stable if no browser can open the external link.
                 }
                 return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (splashLogo != null) {
+                    splashLogo.setVisibility(View.GONE);
+                }
             }
 
             @Override
