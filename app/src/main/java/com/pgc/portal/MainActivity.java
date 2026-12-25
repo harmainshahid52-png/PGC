@@ -20,6 +20,12 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://harmainshahid52-png.github.io/PGC/";
     private static final int NOTIFICATION_PERMISSION_CODE = 1001;
@@ -67,6 +73,7 @@ public class MainActivity extends Activity {
         setContentView(container);
 
         requestNotificationPermissionIfNeeded();
+        fetchAndSaveFcmToken();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -100,7 +107,6 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (Exception ignored) {
-                    // Keep the app stable if no browser can open the external link.
                 }
                 return true;
             }
@@ -130,6 +136,21 @@ public class MainActivity extends Activity {
                 );
             }
         }
+    }
+
+    private void fetchAndSaveFcmToken() {
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token -> {
+            try {
+                Map<String, Object> values = new HashMap<>();
+                values.put("token", token);
+                values.put("updatedAt", System.currentTimeMillis());
+                FirebaseDatabase.getInstance()
+                        .getReference("pgc_tokens")
+                        .child(token)
+                        .setValue(values);
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     private int dp(int value) {
