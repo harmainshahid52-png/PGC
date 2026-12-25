@@ -1,9 +1,11 @@
 package com.pgc.portal;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Bitmap;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -20,6 +22,8 @@ import android.widget.ProgressBar;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://harmainshahid52-png.github.io/PGC/";
+    private static final int NOTIFICATION_PERMISSION_CODE = 1001;
+
     private WebView webView;
     private View splashLayout;
     private ProgressBar loadingBar;
@@ -61,6 +65,8 @@ public class MainActivity extends Activity {
         container.addView(splash, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         splashLayout = splash;
         setContentView(container);
+
+        requestNotificationPermissionIfNeeded();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -111,6 +117,18 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(HOME_URL);
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_CODE
+                );
+            }
         }
     }
 
