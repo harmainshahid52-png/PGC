@@ -26,7 +26,12 @@ jobs:
           const crypto = require('crypto');
 
           async function main() {
-            const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+            const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+            if (!raw) throw new Error('Secret FIREBASE_SERVICE_ACCOUNT is missing or empty');
+            let sa;
+            try { sa = JSON.parse(raw); }
+            catch { throw new Error('Secret is not valid JSON. Paste the whole service account file, from { to }'); }
+            if (!sa.private_key || !sa.client_email) throw new Error('Wrong file: use the service account key, not google-services.json');
             const title = process.env.TITLE || 'PGC Update';
             const message = process.env.MESSAGE || 'New updates are uploaded. Check now!';
 
@@ -34,7 +39,7 @@ jobs:
             const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
             const claims = {
               iss: sa.client_email,
-              scope: 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/firebase.database',
+              scope: 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
               aud: 'https://oauth2.googleapis.com/token',
               iat: now,
               exp: now + 3600
@@ -60,6 +65,7 @@ jobs:
             const dbUrl = (sa.databaseURL || 'https://pgc-portal-default-rtdb.firebaseio.com').replace(/\/$/, '');
             const dbRes = await fetch(`${dbUrl}/pgc_tokens.json?access_token=${accessToken}`);
             const dbData = await dbRes.json();
+            if (!dbRes.ok) throw new Error('Database error: ' + JSON.stringify(dbData));
 
             const tokens = [...new Set(
               Object.entries(dbData || {}).map(([k, v]) => (v && v.token ? v.token : k)).filter(Boolean)
@@ -99,6 +105,7 @@ jobs:
               }
             }
             console.log(`Sent: ${success}, Failed: ${failed}`);
+            if (success === 0) process.exitCode = 1;
           }
 
           main().catch(err => { console.error(err); process.exit(1); });
