@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "697299138520",
+    "firebase_url": "https://pgc-portal-default-rtdb.firebaseio.com",
+    "project_id": "pgc-portal",
+    "storage_bucket": "pgc-portal.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:697299138520:android:05a18e94a263c48ba9e4ad",
+        "android_client_info": {
+          "package_name": "com.pgc.portal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA84quNC4ZPH6ykiihnc_PbxpqpSeIkpc4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
