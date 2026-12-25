@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "697299138520",
+    "firebase_url": "https://pgc-portal-default-rtdb.firebaseio.com",
     "project_id": "pgc-portal",
     "storage_bucket": "pgc-portal.firebasestorage.app"
   },
