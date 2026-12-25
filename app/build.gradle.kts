@@ -24,5 +24,6 @@ android {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-database")
     implementation("androidx.core:core:1.13.1")
 }
